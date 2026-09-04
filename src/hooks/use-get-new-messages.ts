@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useNotificationEvents } from "@buerokratt-ria/notifications/react";
 import { useAppDispatch } from "../store";
-import sse from "../services/sse-service";
 import useChatSelector from "./use-chat-selector";
 import { Message } from "../model/message-model";
 import {
@@ -29,7 +29,6 @@ const getLatestUpdatedTimestamp = (messages: Message[], current: string): string
 const useGetNewMessages = (): void => {
   const { lastReadMessageTimestamp, isChatEnded, chatId, stopTypingStream, messages } = useChatSelector();
   const dispatch = useAppDispatch();
-  const [sseUrl, setSseUrl] = useState("");
   const [lastReadMessageTimestampValue, setLastReadMessageTimestampValue] =
     useState("");
   const lastReadMessageTimestampRef = useRef("");
@@ -56,123 +55,135 @@ const useGetNewMessages = (): void => {
     }
   }, [lastReadMessageTimestamp]);
 
-  useEffect(() => {
-    if (isChatEnded || !chatId) {
-      setSseUrl("");
-    } else if (chatId && lastReadMessageTimestampValue) {
-      setSseUrl(`/notifications/${chatId}`);
-    }
-  }, [isChatEnded, chatId, lastReadMessageTimestampValue]);
+  const canSubscribe = Boolean(
+    !isChatEnded && chatId && lastReadMessageTimestampValue
+  );
 
-  useEffect(() => {
-    let events: EventSource | undefined;
-    if (sseUrl) {
-      const onMessage = async (data: any) => {
-        if (!data) return;
-        const type = data.type;
-        if (type === "message") {
-          if (isFetchingNewMessages.current) {
-            hasPendingFetch.current = true;
-            return;
-          }
-          isFetchingNewMessages.current = true;
-          try {
-            do {
-              hasPendingFetch.current = false;
-              const result = await dispatch(
-                getNewMessages({ timeRangeBegin: lastReadMessageTimestampRef.current.split("+")[0] })
-              );
+  useNotificationEvents({
+    eventTypes: [
+      "message",
+      "stream_start",
+      "stream_chunk",
+      "stream_complete",
+      "stream_error",
+      "complete_response",
+    ] as const,
+    listener: async (event) => {
+      if (!canSubscribe) return;
+      const notification = event.data as any;
+      const type = event.type;
+      if (!notification) return;
 
-              if (result.payload && Array.isArray(result.payload)) {
-                const messages: Message[] = result.payload;
-
-                if (messages.length !== 0) {
-                  lastReadMessageTimestampRef.current = getLatestUpdatedTimestamp(messages, lastReadMessageTimestampRef.current);
-                  dispatch(addMessagesToDisplay(messages.filter(isDisplayableMessages)));
-                  dispatch(handleStateChangingEventMessages(messages.filter(isStateChangingEventMessage)));
-                }
-              }
-            } while (hasPendingFetch.current);
-          } finally {
-            isFetchingNewMessages.current = false;
-          }
-        } else if (type === "stream_start") {
-          currentStreamContent.current = "";
-          currentStreamId.current = data.streamId;
-          currentStreamUuid.current = crypto.randomUUID();
-          currentStreamStartTime.current = new Date().toISOString();
-          dispatch(setTypingStream(true));
-        } else if (type === "stream_chunk" && data.channelId === chatId && currentStreamUuid.current) {
-          currentStreamContent.current += data.content;
-
-          const updatedMessage: Message = {
-            id: currentStreamUuid.current,
-            content: currentStreamContent.current,
-            authorRole: "assistant",
-            created: currentStreamStartTime.current,
-            isStreaming: true,
-            streamId: data.channelId,
-            chatId: chatId,
-            authorTimestamp: currentStreamStartTime.current,
-            context: data.context,
-          };
-
-          dispatch(updateStreamingMessage(updatedMessage));
-        } else if (type === "stream_complete" && data.channelId === chatId && currentStreamUuid.current) {
-          const finalMessage: Message = {
-            id: currentStreamUuid.current,
-            content: currentStreamContent.current,
-            authorRole: "assistant",
-            created: currentStreamStartTime.current,
-            isStreaming: false,
-            streamId: data.channelId,
-            chatId: chatId,
-            authorTimestamp: currentStreamStartTime.current,
-            context: data.context,
-          };
-
-          dispatch(updateStreamingMessage(finalMessage));
-
-          currentStreamContent.current = "";
-          currentStreamId.current = "";
-          currentStreamUuid.current = "";
-          currentStreamStartTime.current = "";
-        } else if (type === "stream_error" && data.channelId === chatId) {
-          dispatch(clearStreamingMessage(data.channelId));
-          dispatch(setTypingStream(false));
-          currentStreamContent.current = "";
-          currentStreamId.current = "";
-          currentStreamUuid.current = "";
-          currentStreamStartTime.current = "";
-        } else if (type === "complete_response") {
-          const uuid = crypto.randomUUID();
-          const currentTime = new Date().toISOString();
-          const message: Message = {
-            id: uuid,
-            content: data.content,
-            authorRole: "assistant",
-            created: currentTime,
-            isStreaming: undefined,
-            chatId: chatId,
-            authorTimestamp: currentTime,
-          };
-          setTimeout(() => { dispatch(setShowLoadingMessage(false)); }, 0);
-          dispatch(setTypingStream(false));
-          dispatch(addMessagesToDisplay([{ ...message, content: formatCitations(data.content ?? "", data.context) }]));
-          dispatch(sendNewLlmMessage({ message, context: data.context, uuid }));
+      const data = notification.payload;
+      if (type === "message") {
+        if (isFetchingNewMessages.current) {
+          hasPendingFetch.current = true;
+          return;
         }
-      };
 
-      events = sse(sseUrl, onMessage);
-    }
+        isFetchingNewMessages.current = true;
+        try {
+          do {
+            hasPendingFetch.current = false;
+            const result = await dispatch(
+              getNewMessages({
+                timeRangeBegin: lastReadMessageTimestampRef.current.split("+")[0],
+              })
+            );
+
+            if (Array.isArray(result.payload) && result.payload.length > 0) {
+              const receivedMessages: Message[] = result.payload;
+              lastReadMessageTimestampRef.current = getLatestUpdatedTimestamp(
+                receivedMessages,
+                lastReadMessageTimestampRef.current
+              );
+              dispatch(addMessagesToDisplay(receivedMessages.filter(isDisplayableMessages)));
+              dispatch(
+                handleStateChangingEventMessages(receivedMessages.filter(isStateChangingEventMessage))
+              );
+            }
+          } while (hasPendingFetch.current);
+        } finally {
+          isFetchingNewMessages.current = false;
+        }
+      } else if (type === "stream_start") {
+        currentStreamContent.current = "";
+        currentStreamId.current = data.streamId ?? data.channelId;
+        currentStreamUuid.current = crypto.randomUUID();
+        currentStreamStartTime.current = new Date().toISOString();
+        dispatch(setTypingStream(true));
+      } else if (type === "stream_chunk" && data.channelId === chatId && currentStreamUuid.current) {
+        currentStreamContent.current += data.content;
+
+        const updatedMessage: Message = {
+          id: currentStreamUuid.current,
+          content: currentStreamContent.current,
+          authorRole: "assistant",
+          created: currentStreamStartTime.current,
+          isStreaming: true,
+          streamId: data.channelId,
+          chatId: chatId,
+          authorTimestamp: currentStreamStartTime.current,
+          context: data.context,
+        };
+
+        dispatch(updateStreamingMessage(updatedMessage));
+      } else if (type === "stream_complete" && data.channelId === chatId && currentStreamUuid.current) {
+        const finalMessage: Message = {
+          id: currentStreamUuid.current,
+          content: currentStreamContent.current,
+          authorRole: "assistant",
+          created: currentStreamStartTime.current,
+          isStreaming: false,
+          streamId: data.channelId,
+          chatId: chatId,
+          authorTimestamp: currentStreamStartTime.current,
+          context: data.context,
+        };
+
+        dispatch(updateStreamingMessage(finalMessage));
+
+        currentStreamContent.current = "";
+        currentStreamId.current = "";
+        currentStreamUuid.current = "";
+        currentStreamStartTime.current = "";
+      } else if (type === "stream_error" && data.channelId === chatId) {
+        dispatch(clearStreamingMessage(data.channelId));
+        dispatch(setTypingStream(false));
+        currentStreamContent.current = "";
+        currentStreamId.current = "";
+        currentStreamUuid.current = "";
+        currentStreamStartTime.current = "";
+      } else if (type === "complete_response") {
+        const uuid = crypto.randomUUID();
+        const currentTime = new Date().toISOString();
+        const message: Message = {
+          id: uuid,
+          content: data.content,
+          authorRole: "assistant",
+          created: currentTime,
+          isStreaming: undefined,
+          chatId: chatId,
+          authorTimestamp: currentTime,
+        };
+        setTimeout(() => {
+          dispatch(setShowLoadingMessage(false));
+        }, 0);
+        dispatch(setTypingStream(false));
+        dispatch(addMessagesToDisplay([{ ...message, content: formatCitations(data.content ?? "", data.context) }]));
+        dispatch(sendNewLlmMessage({ message, context: data.context, uuid }));
+      }
+    },
+  });
+
+  useEffect(() => {
     return () => {
-      events?.close();
       if (currentStreamId.current) {
         dispatch(clearStreamingMessage(currentStreamId.current));
         dispatch(setTypingStream(false));
       }
     };
-  }, [sseUrl]);
+  }, [canSubscribe, chatId, dispatch]);
 };
 
 export default useGetNewMessages;
