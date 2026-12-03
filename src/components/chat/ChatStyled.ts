@@ -217,6 +217,11 @@ export const ChatStyles = styled.div<{isFullScreen?: boolean}>`
                 background: #48484a;
             }
 
+            .message.event {
+                background-color: #2c2c2e;
+                color: #d1d1d6;
+            }
+
             input,
             textarea {
                 background: transparent;

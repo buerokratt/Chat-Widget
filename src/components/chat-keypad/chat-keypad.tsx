@@ -157,6 +157,7 @@ const ChatKeyPad = (): JSX.Element => {
   }, []);
 
   useEffect(() => {
+    if (isMobileApp()) return;
     if (isChatOpen && textareaRef.current && !isKeypadDisabled && !userInputFile && !isFeedbackTextLocked) {
       const timeoutId = setTimeout(() => {
         textareaRef.current?.focus();
