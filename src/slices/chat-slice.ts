@@ -762,6 +762,13 @@ export const chatSlice = createSlice({
       receivedMessages = receivedMessages.filter(
         (message) => !(message.event === CHAT_EVENTS.ASK_TO_FORWARD_TO_CSA && answeredForwardToCsaIds.has(message.id))
       );
+      
+      const idsWithEvent = new Set(
+        [...state.messages, ...receivedMessages].filter((message) => message.id && message.event).map((message) => message.id)
+      );
+      receivedMessages = receivedMessages.filter(
+        (message) => message.event || !message.content?.trimStart().startsWith("$") || !idsWithEvent.has(message.id)
+      );
 
       if (!receivedMessages.length) return;
 

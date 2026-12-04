@@ -1,7 +1,8 @@
 import React, {memo, MouseEventHandler} from 'react';
 import {useTranslation} from 'react-i18next';
 import {motion} from 'framer-motion';
-import {resetChatState, setIsChatOpen, setIsFullScreen} from '../../slices/chat-slice';
+import {endChat, resetChatState, setIsChatOpen, setIsFullScreen} from '../../slices/chat-slice';
+import {CHAT_EVENTS} from '../../constants';
 import {showConfirmationModal} from '../../slices/widget-slice';
 import Close from '../../static/icons/close.svg';
 import FullScreen from '../../static/icons/full-screen.svg';
@@ -47,6 +48,14 @@ const ChatHeader = (props: ChatHeaderType): JSX.Element => {
         closeChatState();
         if (mobileApp) notifyMobileApp("minimize");
     };
+    const closeMobileAppChat = () => {
+        if (chatId && !isChatEnded) {
+            dispatch(endChat({ event: CHAT_EVENTS.CLIENT_LEFT, isUpperCase: true }));
+            return;
+        }
+        closeChatState();
+        notifyMobileApp("close");
+    };
     const setFullScreen = (value: boolean) => {
       dispatch(setIsFullScreen(value));
       setTimeout(() => {
@@ -72,14 +81,7 @@ const ChatHeader = (props: ChatHeaderType): JSX.Element => {
                     <h2 className="title">{t('widget.title')}</h2>
                     <button
                         title={t('header.button.close.label')}
-                        onClick={() => {
-                            if (chatId && !isChatEnded) {
-                                dispatch(showConfirmationModal());
-                            } else {
-                                closeChatState();
-                                notifyMobileApp("close");
-                            }
-                        }}
+                        onClick={closeMobileAppChat}
                         aria-label={t('header.button.close.label')}
                         type="button"
                     >

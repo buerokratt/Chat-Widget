@@ -35,6 +35,7 @@ export const ChatHeaderStyles = styled.div<{isFullScreen?: boolean}> `
     }
 
     &.mobile-app-header {
+        border-radius: 0;
         background: ${colors.white};
         border-bottom: 1px solid ${colors.hellamaa};
 

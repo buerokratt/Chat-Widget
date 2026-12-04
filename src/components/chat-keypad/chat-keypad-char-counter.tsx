@@ -8,7 +8,7 @@ import {
     MESSAGE_VISIBILITY_LIMIT,
     MESSAGE_WARNING_LIMIT,
 } from '../../constants';
-import { isMobile } from "../../utils/browser-utils";
+import { isMobile, isMobileApp } from "../../utils/browser-utils";
 
 interface ChatKeypadCharCounterType {
     userInput: string;
@@ -34,6 +34,7 @@ const ChatKeypadCharCounter = (props: ChatKeypadCharCounterType): ReactElement =
         warning={currentCount > limit.warning}
         isVisible={currentCount > limit.visibility}
         isConfirmationFeedback={props.isConfirmationFeedback}
+        collapseWhenHidden={isMobileApp()}
       >
         {currentCount}/{limit.maxChar}
       </ChatKeypadCharCounterStyle>
@@ -53,12 +54,13 @@ const ChatKeypadCharCounterStyle = styled.div<{
   warning: boolean;
   isVisible: boolean;
   isConfirmationFeedback?: boolean;
+  collapseWhenHidden?: boolean;
 }>`
   ${(props) => (props.warning ? redVariant : grayVariant)}
   visibility: ${(props) => (props.isVisible ? "visible" : "hidden")};
   font-size: 0.7rem;
   margin: ${(props) => (props.isConfirmationFeedback ? "0" : marginCheck)};
-  display: flex;
+  display: ${(props) => (props.collapseWhenHidden && !props.isVisible ? "none" : "flex")};
   justify-content: flex-end;
   padding-top: 10px;
 `;

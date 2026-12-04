@@ -151,8 +151,7 @@ export const widgetSlice = createSlice({
         action.payload?.feedbackActive === "true";
       state.widgetConfig.feedbackQuestion =
         action.payload?.feedbackQuestion ?? "";
-      state.widgetConfig.feedbackNoticeActive =
-        action.payload?.feedbackNoticeActive === "true";
+      state.widgetConfig.feedbackNoticeActive = false;
       state.widgetConfig.feedbackNotice = action.payload?.feedbackNotice ?? "";
       state.widgetConfig.isFiveRatingScale = action.payload?.isFiveRatingScale === "true";
       state.widgetConfig.instantlyOpenChatWidget =

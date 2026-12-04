@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { memo, MutableRefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useFocusTrap from "../../hooks/useFocusTrap";
+import useMobileAppKeyboard from "../../hooks/use-mobile-app-keyboard";
 import { useTranslation } from "react-i18next";
 import { Resizable, ResizeCallback } from "re-resizable";
 import useChatSelector from "../../hooks/use-chat-selector";
@@ -174,6 +175,22 @@ const Chat = ({ triggerRef }: ChatProps): JSX.Element => {
       }
     };
   }, [isMobileLayout]);
+  useMobileAppKeyboard(chatRef, isMobileLayout);
+
+  const isDialogShown =
+    showWidgetDetails ||
+    showContactForm ||
+    showUnavailableContactForm ||
+    showAskToForwardToCsaForm ||
+    isConfirmationModalVisible ||
+    displayEndMessage ||
+    (idleChat.isIdle && widgetConfig.showIdleWarningMessage);
+  useEffect(() => {
+    const active = document.activeElement;
+    if (mobileApp && isDialogShown && (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement)) {
+      active.blur();
+    }
+  }, [mobileApp, isDialogShown]);
 
   useEffect(() => {
     if(!widgetConfig.showIdleWarningMessage) {
@@ -430,7 +447,7 @@ const Chat = ({ triggerRef }: ChatProps): JSX.Element => {
               isDetailSelected={showWidgetDetails}
               detailHandler={() => setShowWidgetDetails(!showWidgetDetails)}
             />
-            {widgetConfig.showSubTitle === true && <div className="sub-title">{widgetConfig.subTitle}</div>}
+            {widgetConfig.showSubTitle === true && !!widgetConfig.subTitle?.trim() && <div className="sub-title">{widgetConfig.subTitle}</div>}
             {showEmergencyNotice && emergencyNotice && (
               <EmergencyNotice text={emergencyNotice.text} />
             )}

@@ -165,8 +165,94 @@ export const ChatStyles = styled.div<{isFullScreen?: boolean}>`
     }
 
     &.mobile-app .chat {
+        border-radius: 0;
+
+        .container,
+        .byk_container {
+            border-radius: 0;
+        }
+
         ${darkMode(css`
             background: #1c1c1e;
+            color: ${colors.white};
+
+            .sub-title {
+                background-color: #2c2c2e;
+                border-color: #2c2c2e;
+                color: ${colors.white};
+            }
+
+            .emergency-notice {
+                background-color: #2c2c2e;
+                border-bottom-color: #3a3a3c;
+            }
+
+            .emergency-notice-text {
+                color: ${colors.white};
+            }
+
+            .emergency-notice-read-more {
+                color: #6ea8ff;
+            }
+
+            dialog.content,
+            .byk_content {
+                background-color: #2c2c2e;
+                color: ${colors.white};
+                border-color: #48484a;
+                box-shadow: none;
+            }
+
+            dialog .title,
+            .byk_title,
+            .form-header,
+            .header,
+            .downloadLink,
+            dialog .button,
+            .byk_content .button {
+                color: ${colors.white};
+            }
+
+            .divider {
+                background: #48484a;
+            }
+
+            .message.event {
+                background-color: #2c2c2e;
+                color: #d1d1d6;
+            }
+
+            input,
+            textarea {
+                background: transparent;
+                color: ${colors.white};
+                border-color: #6ea8ff;
+
+                &::placeholder {
+                    color: #8e8e93;
+                }
+            }
+
+            .feedbackInput {
+                background: #1c1c1e;
+                border-color: #48484a;
+            }
+
+            .form-footer button,
+            .buttons button,
+            .downloadActions button {
+                background-color: #2c2c2e;
+                color: ${colors.white};
+
+                &:hover {
+                    background-color: #3a3a3c;
+                }
+
+                &[disabled] {
+                    background-color: #2c2c2e;
+                    color: #636366;
+                }
+            }
         `)}
     }
 
