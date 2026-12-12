@@ -1,14 +1,14 @@
-ARG node_version=node:lts
+ARG node_version=node:24.24.0
 ARG nginx_version=nginx:1.26.0-alpine
 
 
 FROM $node_version AS image
 WORKDIR /usr/app
-COPY ./package*.json ./
+COPY ./package.json ./package-lock.json ./
 
 FROM image AS build
 RUN npm pkg set scripts.prepare=" "
-RUN npm install --legacy-peer-deps
+RUN npm ci --legacy-peer-deps
 COPY . .
 RUN npm run webpack
 
