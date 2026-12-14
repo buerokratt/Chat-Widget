@@ -50,6 +50,9 @@ declare global {
     BurokrattApp?: {
       postMessage: (message: string) => void;
     };
+    BurokrattWidget?: {
+      setKeyboardInset?: (px: number) => void;
+    };
   }
 }
 

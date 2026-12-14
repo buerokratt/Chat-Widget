@@ -18,7 +18,6 @@ import {
   isDisplayableMessages,
   isStateChangingEventMessage,
 } from "../utils/state-management-utils";
-import { v4 as uuidv4 } from "uuid";
 import { formatCitations } from "../utils/chat-utils";
 
 const getLatestUpdatedTimestamp = (messages: Message[], current: string): string =>
@@ -110,7 +109,7 @@ const useGetNewMessages = (): void => {
       } else if (type === "stream_start") {
         currentStreamContent.current = "";
         currentStreamId.current = data.streamId ?? data.channelId;
-        currentStreamUuid.current = uuidv4();
+        currentStreamUuid.current = crypto.randomUUID();
         currentStreamStartTime.current = new Date().toISOString();
         dispatch(setTypingStream(true));
       } else if (type === "stream_chunk" && data.channelId === chatId && currentStreamUuid.current) {
@@ -156,7 +155,7 @@ const useGetNewMessages = (): void => {
         currentStreamUuid.current = "";
         currentStreamStartTime.current = "";
       } else if (type === "complete_response") {
-        const uuid = uuidv4();
+        const uuid = crypto.randomUUID();
         const currentTime = new Date().toISOString();
         const message: Message = {
           id: uuid,

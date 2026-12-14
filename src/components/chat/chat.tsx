@@ -177,6 +177,21 @@ const Chat = ({ triggerRef }: ChatProps): JSX.Element => {
   }, [isMobileLayout]);
   useMobileAppKeyboard(chatRef, isMobileLayout);
 
+  const isDialogShown =
+    showWidgetDetails ||
+    showContactForm ||
+    showUnavailableContactForm ||
+    showAskToForwardToCsaForm ||
+    isConfirmationModalVisible ||
+    displayEndMessage ||
+    (idleChat.isIdle && widgetConfig.showIdleWarningMessage);
+  useEffect(() => {
+    const active = document.activeElement;
+    if (mobileApp && isDialogShown && (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement)) {
+      active.blur();
+    }
+  }, [mobileApp, isDialogShown]);
+
   useEffect(() => {
     if(!widgetConfig.showIdleWarningMessage) {
       setIdleTimerSelection(0);
@@ -432,7 +447,7 @@ const Chat = ({ triggerRef }: ChatProps): JSX.Element => {
               isDetailSelected={showWidgetDetails}
               detailHandler={() => setShowWidgetDetails(!showWidgetDetails)}
             />
-            {widgetConfig.showSubTitle === true && <div className="sub-title">{widgetConfig.subTitle}</div>}
+            {widgetConfig.showSubTitle === true && !!widgetConfig.subTitle?.trim() && <div className="sub-title">{widgetConfig.subTitle}</div>}
             {showEmergencyNotice && emergencyNotice && (
               <EmergencyNotice text={emergencyNotice.text} />
             )}
