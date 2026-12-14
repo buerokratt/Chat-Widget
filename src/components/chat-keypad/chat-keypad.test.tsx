@@ -2,11 +2,12 @@ import React from 'react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { configureStore, EnhancedStore } from '@reduxjs/toolkit';
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { render } from '../../utils/test-utils';
 import ChatKeyPad from './chat-keypad';
 import { waitForRequest } from '../../mocks/server';
-import { RUUTER_ENDPOINTS } from '../../constants';
+import { CHAT_STATUS, RUUTER_ENDPOINTS } from '../../constants';
+import ChatService from '../../services/chat-service';
 import chatReducer, { setChat } from '../../slices/chat-slice';
 import widgetReducer from '../../slices/widget-slice';
 import { Chat } from '../../model/chat-model';
@@ -32,6 +33,60 @@ function createTestStore() {
 describe('Keypad', () => {
   beforeEach(() => {
     store = createTestStore();
+  });
+
+  describe('chat-scoped typing events', () => {
+    let sendPreview: jest.SpyInstance;
+    const chat = { chatId: '1', chatStatus: CHAT_STATUS.OPEN, customerSupportId: 'agent-1', messages: [], messageQueue: [] };
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      sendPreview = jest.spyOn(ChatService, 'sendMessagePreview').mockResolvedValue();
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    it('sends immediately on input change, then waits for a pause', () => {
+      render(<ChatKeyPad />, { preloadedState: { chat } });
+      const input = screen.getByRole('textbox');
+      fireEvent.change(input, { target: { value: 'pasted text' } });
+      expect(sendPreview).toHaveBeenCalledTimes(1);
+      expect(sendPreview).toHaveBeenCalledWith(expect.objectContaining({ chatId: '1', content: '' }));
+      act(() => { jest.advanceTimersByTime(200); });
+      fireEvent.change(input, { target: { value: 'more text' } });
+      act(() => { jest.advanceTimersByTime(500); });
+      expect(sendPreview).toHaveBeenCalledTimes(1);
+      fireEvent.change(input, { target: { value: 'more text!' } });
+      expect(sendPreview).toHaveBeenCalledTimes(2);
+    });
+
+    it('resets after clearing or sending without emitting a delayed event', () => {
+      jest.spyOn(ChatService, 'sendNewMessage').mockResolvedValue({ _id: 'id' });
+      render(<ChatKeyPad />, { preloadedState: { chat } });
+      const input = screen.getByRole('textbox');
+      fireEvent.change(input, { target: { value: 'first' } });
+      fireEvent.change(input, { target: { value: '' } });
+      act(() => { jest.advanceTimersByTime(1000); });
+      expect(sendPreview).toHaveBeenCalledTimes(1);
+      fireEvent.change(input, { target: { value: 'second' } });
+      fireEvent.click(screen.getByRole('button', { name: 'keypad.button.label' }));
+      fireEvent.change(input, { target: { value: 'third' } });
+      expect(sendPreview).toHaveBeenCalledTimes(3);
+    });
+
+    it.each([
+      { ...chat, chatId: '' },
+      { ...chat, customerSupportId: '' },
+      { ...chat, customerSupportId: 'chatbot' },
+      { ...chat, chatStatus: CHAT_STATUS.ENDED },
+    ])('does not send for an ineligible chat', (chatState) => {
+      render(<ChatKeyPad />, { preloadedState: { chat: chatState } });
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: 'text' } });
+      act(() => { jest.advanceTimersByTime(1000); });
+      expect(sendPreview).not.toHaveBeenCalled();
+    });
   });
 
   it('clears input after pressing enter', () => {

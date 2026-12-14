@@ -20,6 +20,11 @@ describe('ChatService', () => {
     expect(http.post).toHaveBeenCalledWith(RUUTER_ENDPOINTS.POST_MESSAGE, messageToSend);
   });
 
+  it('sends only the chat id in a typing event request', () => {
+    chatService.sendMessagePreview({ chatId: '1', content: 'private text', authorTimestamp: 'now' });
+    expect(http.post).toHaveBeenCalledWith(RUUTER_ENDPOINTS.POST_MESSAGE_PREVIEW, { chatId: '1' });
+  });
+
   it('should query all messages of a chat', () => {
     chatService.getMessages('1');
     expect(http.post).toHaveBeenCalledWith(RUUTER_ENDPOINTS.GET_MESSAGES_BY_CHAT_ID, { id: '1' });

@@ -6,7 +6,6 @@ import {useAppDispatch} from "../../store";
 import {AUTHOR_ROLES, CHAT_EVENTS, StyledButtonType} from "../../constants";
 import {
     endChat,
-    sendMessagePreview,
     sendMessageWithNewEvent,
     sendNewSilentMessage,
     setContactFormComment,
@@ -35,13 +34,11 @@ const UnavailableEndUserContacts = (): JSX.Element => {
             id: contactMsgId,
             chatId,
             content: "",
-            preview: "",
             authorRole: AUTHOR_ROLES.END_USER,
             authorTimestamp: new Date().toISOString(),
             event: CHAT_EVENTS.CONTACT_INFORMATION_SKIPPED,
         };
         dispatch(updateMessage(newMsg));
-        dispatch(sendMessagePreview(newMsg));
         dispatch(
             endChat({
                 event: CHAT_EVENTS.CONTACT_INFORMATION_SKIPPED,
@@ -57,13 +54,11 @@ const UnavailableEndUserContacts = (): JSX.Element => {
         id: contactMsgId,
         chatId,
         content: "",
-        preview: "",
         authorRole: AUTHOR_ROLES.END_USER,
         authorTimestamp: new Date().toISOString(),
         event: CHAT_EVENTS.CONTINUE_CHATTING_WITH_BOT,
       };
       dispatch(sendMessageWithNewEvent(newMsg));
-      dispatch(sendMessagePreview(newMsg));
       dispatch(setShowUnavailableContactForm(false));
     };
 
@@ -77,8 +72,6 @@ const UnavailableEndUserContacts = (): JSX.Element => {
             const newMsg = getContactFormFulfilledNewMessage(endUserContacts, chatId, contactMsgId, t);
             const pendingRequests: Promise<unknown>[] = [dispatch(sendMessageWithNewEvent({...newMsg}))];
             dispatch(setShowUnavailableContactForm(false));
-            newMsg.content = "";
-            dispatch(sendMessagePreview(newMsg));
 
             if (endUserContacts.comment) {
                 const commentMsg = getContactCommentNewMessage(endUserContacts.comment, chatId, contactMsgId, t);
