@@ -3,6 +3,7 @@ import { colors, darkMode } from "../../styling/style_settings";
 
 export const ChatKeypadStyled = styled.div`
   .keypad {
+    box-sizing: content-box;
     display: flex;
     align-items: center;
     height: 50px;
@@ -19,6 +20,7 @@ export const ChatKeypadStyled = styled.div`
     }
 
     .input {
+      box-sizing: content-box;
       display: inline-flex;
       justify-content: center;
       align-items: center;
