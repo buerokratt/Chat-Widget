@@ -36,7 +36,7 @@ class ChatService {
   }
 
   getChatById(chatId: string): Promise<Chat> {
-    return http.post(RUUTER_ENDPOINTS.GET_CHAT_BY_ID, { chatId });
+    return http.post(RUUTER_ENDPOINTS.GET_CHAT_BY_ID, { chatId, domain: getMultiDomainPath() });
   }
 
   sendNewMessage(message: Message, holidays: string[], holidayNames: string): Promise<Document> {
@@ -68,7 +68,7 @@ class ChatService {
   }
 
   endChat(message: Message, status: string | null): Promise<void> {
-    return http.post(RUUTER_ENDPOINTS.END_CHAT, { message: message, status: status });
+    return http.post(RUUTER_ENDPOINTS.END_CHAT, { message: message, status: status, domain: getMultiDomainPath() });
   }
 
   getGreeting(): Promise<{ eng: string; est: string; isActive: boolean; type?: "message" | "service"; serviceName?: string }> {
@@ -135,7 +135,7 @@ class ChatService {
   }
 
   generateForwardingRequest(): Promise<Chat[]> {
-    return http.post(RUUTER_ENDPOINTS.GENERATE_FORWARDING_REQUEST);
+    return http.post(RUUTER_ENDPOINTS.GENERATE_FORWARDING_REQUEST, { domain: getMultiDomainPath() });
   }
 
   generateDownloadChatRequest(

@@ -1,7 +1,7 @@
 import http from "./http-service";
 import {RUUTER_ENDPOINTS} from "../constants";
 import {WidgetConfigResponse} from "../model/widget-config-response-model";
-import {getMultiDomainUrl} from "./multidomain-service";
+import {getMultiDomainParams, getMultiDomainUrl} from "./multidomain-service";
 
 class WidgetService {
     getWidgetConfig(): Promise<WidgetConfigResponse> {
@@ -17,7 +17,7 @@ class WidgetService {
     }
 
     authenticateUser(): Promise<WidgetConfigResponse> {
-        return http.get(RUUTER_ENDPOINTS.AUTHENTICATE_USER);
+        return http.get(RUUTER_ENDPOINTS.AUTHENTICATE_USER, { params: getMultiDomainParams() });
     }
 }
 
