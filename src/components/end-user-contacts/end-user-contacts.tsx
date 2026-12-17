@@ -5,7 +5,6 @@ import useChatSelector from "../../hooks/use-chat-selector";
 import {useAppDispatch} from "../../store";
 import {AUTHOR_ROLES, CHAT_EVENTS, StyledButtonType} from "../../constants";
 import {
-    sendMessagePreview,
     sendMessageWithNewEvent,
     sendNewSilentMessage,
     setContactFormComment,
@@ -33,7 +32,6 @@ const EndUserContacts = (): JSX.Element => {
             id: contactMsgId,
             chatId,
             content: "",
-            preview: "",
             authorRole: AUTHOR_ROLES.END_USER,
             authorTimestamp: new Date().toISOString(),
             event: CHAT_EVENTS.CONTACT_INFORMATION_REJECTED,
@@ -41,7 +39,6 @@ const EndUserContacts = (): JSX.Element => {
         dispatch(updateMessage(newMsg));
         dispatch(sendMessageWithNewEvent(newMsg));
         dispatch(setShowContactForm(false));
-        dispatch(sendMessagePreview(newMsg));
     };
 
     const submitForm = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -61,8 +58,6 @@ const EndUserContacts = (): JSX.Element => {
             );
             dispatch(sendMessageWithNewEvent(newMsg));
             dispatch(setShowContactForm(false));
-            newMsg.content = "";
-            dispatch(sendMessagePreview(newMsg));
 
             if (endUserContacts.comment) {
                 const commentMsg = getContactCommentNewMessage(endUserContacts.comment, chatId, contactMsgId, t);
