@@ -164,6 +164,7 @@ export const ProfileStyles = styled.div `
     }
 
     .logo {
+        background-color: transparent !important;
         filter: brightness(0) invert(1);
         image-rendering: auto;
     }
