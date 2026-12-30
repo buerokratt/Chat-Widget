@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parity: two widgets</title>
+    <style>
+      #byk-va-b .chatWrapper,
+      #byk-va-b .profile__wrapper {
+        right: auto !important;
+        left: 0 !important;
+      }
+    </style>
+    <!-- ENV -->
+  </head>
+  <body>
+    <main>
+      <h1>Host page</h1>
+      <p>Two widgets on one page, each with its own instance id; widget B also overrides its domain.</p>
+    </main>
+
+    <div id="byk-va-b"></div>
+    <div id="byk-va"></div>
+
+    <script
+      type="text/javascript"
+      src="/widget_bundle.js"
+      data-target="byk-va"
+      data-instance-id="widget-a"
+      crossorigin=""
+    ></script>
+    <script
+      type="text/javascript"
+      src="/widget_bundle.js"
+      data-target="byk-va-b"
+      data-instance-id="widget-b"
+      data-domain="https://second.widget.test/"
+      crossorigin=""
+    ></script>
+  </body>
+</html>

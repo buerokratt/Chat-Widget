@@ -1,0 +1,28 @@
+name: Install pnpm dependencies
+description: Set up Node.js and pnpm, then install project dependencies.
+
+inputs:
+  working-directory:
+    description: Directory containing package.json and pnpm-lock.yaml.
+    required: false
+    default: .
+
+runs:
+  using: composite
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v6.1.1
+      with:
+        package_json_file: ${{ inputs.working-directory }}/package.json
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7.2.0
+      with:
+        node-version-file: ${{ inputs.working-directory }}/.node-version
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: pnpm install --frozen-lockfile

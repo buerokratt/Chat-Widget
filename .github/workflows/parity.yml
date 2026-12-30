@@ -1,0 +1,54 @@
+name: Parity tests
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    name: parity
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js for the current widget
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build the current widget bundle
+        run: |
+          npm ci --legacy-peer-deps
+          npm run webpack
+
+      - name: Install widget-restructure dependencies
+        uses: ./.github/actions/pnpm-install
+        with:
+          working-directory: widget-restructure
+
+      - name: Run the parity suite
+        working-directory: widget-restructure
+        run: pnpm run e2e
+
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            widget-restructure/playwright-report/
+            widget-restructure/test-results/
+          retention-days: 14

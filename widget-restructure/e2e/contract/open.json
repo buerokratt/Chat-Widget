@@ -1,0 +1,35 @@
+{
+  "reads": [
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/auth/jwt/userinfo",
+      "query": {}
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/chats/config/emergency-notice",
+      "query": {
+        "domain": "https://widget.test/"
+      }
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/chats/config/widget",
+      "query": {
+        "domain": "https://widget.test/"
+      }
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/chats/greeting",
+      "query": {
+        "domain": "https://widget.test/"
+      }
+    }
+  ],
+  "writes": []
+}

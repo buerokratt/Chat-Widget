@@ -1,0 +1,67 @@
+{
+  "reads": [
+    {
+      "body": {
+        "chatId": "11111111-2222-4333-8444-555555555555"
+      },
+      "method": "POST",
+      "path": "/chats/get",
+      "query": {
+        "chatId": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "body": {
+        "chatId": "11111111-2222-4333-8444-555555555555"
+      },
+      "method": "POST",
+      "path": "/chats/messages/all",
+      "query": {
+        "chatId": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/auth/jwt/userinfo",
+      "query": {
+        "chatId": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/chats/config/emergency-notice",
+      "query": {
+        "chatId": "11111111-2222-4333-8444-555555555555",
+        "domain": "https://widget.test/"
+      }
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/chats/config/name-visibility",
+      "query": {
+        "chatId": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/chats/config/title-visibility",
+      "query": {
+        "chatId": "11111111-2222-4333-8444-555555555555"
+      }
+    },
+    {
+      "body": null,
+      "method": "GET",
+      "path": "/chats/config/widget",
+      "query": {
+        "chatId": "11111111-2222-4333-8444-555555555555",
+        "domain": "https://widget.test/"
+      }
+    }
+  ],
+  "writes": []
+}
