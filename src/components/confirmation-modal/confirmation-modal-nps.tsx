@@ -31,6 +31,7 @@ const ConfirmationModalNps = ({ npsFeedback }: Props) => {
   const [selectedFeedbackButtonValue, setSelectedFeedbackButtonValue] = useState<string>("");
 
   const [feedbackText, setFeedbackText] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const isFeedbackEnabled = !!widgetConfig.feedbackActive || !!widgetConfig.feedbackNoticeActive;
 
   const handleFeedback = (feedbackRating: string | null) => {
@@ -38,13 +39,14 @@ const ConfirmationModalNps = ({ npsFeedback }: Props) => {
     setSelectedFeedbackButtonValue(feedbackRating);
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
+    setIsSubmitting(true);
     if (selectedFeedbackButtonValue !== "") {
-      dispatch(sendChatNpmRating({ NpmRating: parseInt(selectedFeedbackButtonValue) }));
+      await dispatch(sendChatNpmRating({ NpmRating: parseInt(selectedFeedbackButtonValue) }));
       dispatch(setFeedbackRatingGiven(true));
     }
     if (feedbackText !== "" && feedbackText.trim().length <= FEEDBACK_MESSAGE_MAX_CHAR_LIMIT) {
-      dispatch(sendFeedbackMessage({ userInput: feedbackText }));
+      await dispatch(sendFeedbackMessage({ userInput: feedbackText }));
     }
     dispatch(endChat(endChatParams));
   };
@@ -106,14 +108,15 @@ const ConfirmationModalNps = ({ npsFeedback }: Props) => {
                 onClick={() => dispatch(endChat(endChatParams))}
                 title={t("widget.action.skip")}
                 color={ButtonColor.GRAY}
+                disabled={isSubmitting}
               >
                 {t("widget.action.skip")}
               </Button>
               <Button
                 onClick={handleConfirm}
                 title={t("widget.action.confirm")}
-                color={feedbackText.trim().length > FEEDBACK_MESSAGE_MAX_CHAR_LIMIT ? ButtonColor.GRAY : ButtonColor.BLUE}
-                disabled={feedbackText.trim().length > FEEDBACK_MESSAGE_MAX_CHAR_LIMIT}
+                color={isSubmitting || feedbackText.trim().length > FEEDBACK_MESSAGE_MAX_CHAR_LIMIT ? ButtonColor.GRAY : ButtonColor.BLUE}
+                disabled={isSubmitting || feedbackText.trim().length > FEEDBACK_MESSAGE_MAX_CHAR_LIMIT}
               >
                 {t("widget.action.confirm")}
               </Button>

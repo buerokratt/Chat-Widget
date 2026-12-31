@@ -349,7 +349,7 @@ export const sendChatNpmRating = createAsyncThunk(
       chat: { chatId },
     } = (thunkApi.getState() as { chat: ChatState }) || "";
     if (chatId === null) return;
-    ChatService.sendNpmRating({ chatId, npmRating: args.NpmRating });
+    return ChatService.sendNpmRating({ chatId, npmRating: args.NpmRating });
   }
 );
 
@@ -360,7 +360,7 @@ export const sendFeedbackMessage = createAsyncThunk(
       chat: { chatId },
     } = (thunkApi.getState() as { chat: ChatState }) || "";
     if (chatId === null) return;
-    ChatService.sendFeedbackMessage({ chatId, userFeedback: args.userInput });
+    return ChatService.sendFeedbackMessage({ chatId, userFeedback: args.userInput });
   }
 );
 

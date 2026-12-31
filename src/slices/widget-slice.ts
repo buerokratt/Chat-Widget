@@ -84,10 +84,16 @@ export const getWidgetConfig = createAsyncThunk(
     const previousChatId = localStorage.getItem(namespacedKey("previousChatId"));
 
     if (previousChatId) {
-      const chat = await chatService.getChatById(previousChatId);
-      if (chat.status === CHAT_STATUS.ENDED) {
-        dispatch(resetState());
-        localStorage.removeItem(namespacedKey("previousChatId"));
+      try {
+        const chat = await chatService.getChatById(previousChatId);
+        if (chat?.status === CHAT_STATUS.ENDED) {
+          dispatch(resetState());
+          localStorage.removeItem(namespacedKey("previousChatId"));
+        }
+      } catch (error: any) {
+        if (error?.response?.status === 403) {
+          localStorage.removeItem(namespacedKey("previousChatId"));
+        }
       }
     }
 
